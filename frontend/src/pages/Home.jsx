@@ -1,13 +1,28 @@
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useMovies } from "../hooks/useMovies";
+import { useNavigate } from "react-router-dom";
 
 export default function Home() {
+  const navigate = useNavigate();
   const { movies, setSize, isReachingEnd } = useMovies();
 
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6">
-      <h1 className="text-2xl font-bold mb-4">🎬 Popular Movies</h1>
-
+      <div className="flex justify-end mb-4">
+        <h1 className="text-2xl font-bold mb-4 mr-auto">🎬 Popular Movies</h1>
+        <button
+          className="bg-blue-500 text-white p-2 rounded mr-2"
+          onClick={() => navigate("/profile")}
+        >
+          Profile
+        </button>
+        <button
+          className="bg-blue-500 text-white p-2 rounded"
+          onClick={() => navigate("/login")}
+        >
+          Login
+        </button>
+      </div>
       <InfiniteScroll
         dataLength={movies.length}
         next={() => setSize((s) => s + 1)}
