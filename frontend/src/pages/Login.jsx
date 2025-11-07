@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSWRMutation, poster } from "../lib/swr";
 import { useNavigate } from "react-router-dom";
+import useAuth from "../contexts/useAuth";
+
 export default function Login() {
   const navigate = useNavigate();
+  const { login, user } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const { trigger, isMutating, error } = useSWRMutation("/auth/login", poster);
@@ -12,13 +15,22 @@ export default function Login() {
 
     try {
       const data = await trigger({ username, password });
-      localStorage.setItem("token", data.token);
+      await login(data.token);
       alert("登入成功");
-      navigate("/profile");
-    } catch (error) {
-      console.log(error);
+    } catch (e) {
+      console.log(e.message);
     }
   };
+
+  useEffect(() => {
+    if (user) {
+      setTimeout(() => {
+        navigate("/profile");
+      }, 1000);
+    }
+  }, [user, navigate]);
+
+  if (user) return <p>已登入，正在跳轉到 Profile...</p>;
 
   return (
     <div className="flex flex-col items-center mt-20">
@@ -37,6 +49,7 @@ export default function Login() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="密碼 (demo123)"
         />
+        {error && <p className="text-red-500 mt-3">{error.message}</p>}
         <button
           className="bg-blue-500 text-white p-2 rounded disabled:opacity-50"
           disabled={isMutating}
@@ -44,7 +57,6 @@ export default function Login() {
           {isMutating ? "登入中..." : "登入"}
         </button>
       </form>
-      {error && <p className="text-red-500 mt-3">{error}</p>}
     </div>
   );
 }
