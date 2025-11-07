@@ -1,5 +1,6 @@
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
+export { useSWRConfig } from "swr";
 
 const API_BASE = "http://localhost:3001/api";
 
@@ -9,7 +10,10 @@ export const fetcher = async (url) => {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 
-  if (!res.ok) throw new Error("Fetch failed");
+  if (!res.ok) {
+    const errorMessage = (await res.json())?.message || "Fetch failed";
+    throw new Error(errorMessage);
+  }
   return res.json();
 };
 
@@ -24,7 +28,10 @@ export const poster = async (url, { arg }) => {
     body: JSON.stringify(arg),
   });
 
-  if (!res.ok) throw new Error("Post failed");
+  if (!res.ok) {
+    const errorMessage = (await res.json())?.message || "Post failed";
+    throw new Error(errorMessage);
+  }
   return res.json();
 };
 
