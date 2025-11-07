@@ -3,7 +3,8 @@ import { useSWR, fetcher } from "../lib/swr";
 import AuthContext from "./AuthContext";
 
 export default function AuthProvider({ children }) {
-  const { data: user, mutate, error } = useSWR("/auth/profile", fetcher);
+  const { data, mutate, error } = useSWR("/auth/profile", fetcher);
+  const user = data?.user ?? null;
 
   const login = async (token) => {
     localStorage.setItem("token", token);

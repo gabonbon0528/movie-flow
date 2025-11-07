@@ -29,7 +29,7 @@ router.post("/login", async (req, res) => {
   // 生成 JWT
   const token = jwt.sign({ userId: mockUser.id }, SECRET, { expiresIn: "1h" });
 
-  res.json({ token });
+  res.json({ token, user: { id: mockUser.id, username: mockUser.username } });
 });
 
 // 驗證登入狀態（GET /auth/profile）
