@@ -1,13 +1,12 @@
 import useSWRInfinite from "swr/infinite";
-import axios from "axios";
+import { fetcher } from "../lib/swr";
 
-const fetcher = (url) => axios.get(url).then((res) => res.data);
 const options = { initialSize: 1 };
 
 export const useMovies = () => {
   const getKey = (pageIndex, previousPageData) => {
     if (previousPageData && !previousPageData.results.length) return null;
-    return `/api/movies/popular?page=${pageIndex + 1}`;
+    return `/movies/popular?page=${pageIndex + 1}`;
   };
   const { data, error, isLoading, isValidating, mutate, size, setSize } =
     useSWRInfinite(getKey, fetcher, options);
