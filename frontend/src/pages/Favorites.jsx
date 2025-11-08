@@ -1,25 +1,13 @@
-import { fetcher, poster, useSWR, useSWRMutation } from "../lib/swr";
-
-const API_BASE = "http://localhost:3001/api";
+import { deleter, fetcher, poster, useSWR, useSWRMutation } from "../lib/swr";
 
 export default function Favorites() {
   const { data: favorites, mutate } = useSWR("/favorites", fetcher);
 
   const { trigger: addFavorite } = useSWRMutation("/favorites", poster);
 
-  const { trigger: removeFavorite } = useSWRMutation(
+  const { trigger: removeFavorite, error: removeError } = useSWRMutation(
     "/favorites",
-    async (url, { arg }) => {
-      const response = await fetch(`${API_BASE}${url}/${arg.movieId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-
-      if (!response.ok) throw new Error("Failed to remove favorite");
-      return response.json();
-    }
+    deleter
   );
 
   const handleAdd = async () => {
@@ -28,7 +16,7 @@ export default function Favorites() {
   };
 
   const handleRemove = async (movieId) => {
-    await removeFavorite({ movieId });
+    await removeFavorite(movieId);
     mutate();
   };
 
